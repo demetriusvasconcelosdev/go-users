@@ -15,3 +15,49 @@ The internal domain owns validation. Application services depend on a repository
 ## Verification
 
 Run `go test -race ./...` and `go vet ./...`.
+
+<!-- fluxo -->
+## Usuários em memória
+
+Cadastre um perfil, liste os usuários e use o ID devolvido para consultar, atualizar e excluir o perfil.
+
+### Regras de negócio
+
+- Nome e sobrenome devem ter entre 2 e 20 bytes cada. A biografia aceita de 20 a 450 bytes. Go usa o comprimento da string em bytes.
+- O serviço gera o ID na inclusão e preserva esse ID na edição. Ao encerrar o processo, os perfis em memória são perdidos.
+
+### Fluxo HTTP verificado
+
+| Etapa | Ação | Requisição | HTTP |
+| ---: | --- | --- | ---: |
+| 1 | Criar registro | `POST /users` | 201 |
+| 2 | Listar registros | `GET /users` | 200 |
+| 3 | Consultar por ID | `GET /users/{id}` | 200 |
+| 4 | Atualizar dados | `PUT /users/{id}` | 200 |
+| 5 | Remover registro | `DELETE /users/{id}` | 204 |
+
+### Swagger e exemplos
+
+O [contrato OpenAPI](docs/fluxo/openapi.json) reúne as operações do exemplo e as respostas da execução local em `http://127.0.0.1:8080`.
+
+<details>
+<summary>Abrir o contrato no Swagger UI local</summary>
+
+Na raiz do repositório, execute o comando abaixo e abra [o Swagger UI](http://127.0.0.1:8091). O contêiner serve a documentação. Inicie a aplicação separadamente para consultar as rotas. As chamadas pelo navegador dependem das permissões de origem da API.
+
+```sh
+docker run --rm -p 127.0.0.1:8091:8080 \
+  -v "$PWD/docs/fluxo:/exemplos:ro" \
+  -e SWAGGER_JSON=/exemplos/openapi.json swaggerapi/swagger-ui
+```
+
+</details>
+
+**1. Swagger UI com as operações de usuários em memória**
+
+![Swagger UI com as operações de usuários em memória](docs/fluxo/1.png)
+
+**2. Criar registro no Swagger UI**
+
+![Criar registro no Swagger UI](docs/fluxo/2.png)
+<!-- /fluxo -->
